@@ -8,6 +8,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', 'Malgun Gothic', '맑은 고딕', sans-serif; }
+
+        /* 결재란: 고정 폭 3열(결재 / 담당 / 팀장), 서명칸 동일 크기 */
+        .apv { border-collapse: collapse; table-layout: fixed; width: 162px; font-size: 13px; flex-shrink: 0; }
+        .apv td { border: 1px solid #6b7280; text-align: center; vertical-align: middle; padding: 0; }
+        .apv .apv-label { writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 0; font-weight: 500; background: #f3f4f6; }
+        .apv .apv-head { height: 24px; background: #f3f4f6; }
+        .apv .apv-sign { height: 60px; }
         
         /* [복구] 인쇄 시 청구서 영역만 보이도록 설정 */
         @media print {
@@ -20,6 +27,35 @@
                 width: 100%;
             }
             .no-print { display: none !important; }
+
+            /* A4 1페이지 맞춤 */
+            @page { size: A4 portrait; margin: 30mm 12mm 10mm 12mm; }
+            html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+            .container { padding: 0 !important; max-width: none !important; margin: 0 !important; }
+            #invoice-output {
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                padding: 0 !important;
+                font-size: 12px !important;
+                line-height: 1.35 !important;
+            }
+            #invoice-output .inv-box { padding: 10px 14px !important; border-radius: 0 !important; }
+            #invoice-output h1 { font-size: 18px !important; margin-top: 0 !important; }
+            #invoice-output h2 { font-size: 14px !important; margin-bottom: 6px !important; }
+            #invoice-output table, #invoice-output p, #invoice-output div { font-size: 12px !important; }
+            #invoice-output td, #invoice-output th { padding: 3px 6px !important; }
+            #invoice-output .mb-6 { margin-bottom: 8px !important; }
+            #invoice-output .mb-2 { margin-bottom: 3px !important; }
+            #invoice-output .mt-8 { margin-top: 10px !important; }
+            #invoice-output .pt-6 { padding-top: 8px !important; }
+            #invoice-output .apv td { padding: 0 !important; font-size: 12px !important; }
+            #invoice-output .apv .apv-head { height: 22px !important; }
+            #invoice-output .apv .apv-sign { height: 48px !important; }
+            #invoice-output .apv .apv-label { letter-spacing: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            #invoice-output .apv .apv-head { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            #invoice-output .memo-box { min-height: 56px !important; padding: 6px 8px !important; }
+            #invoice-output .total-line { font-size: 15px !important; }
+            #invoice-output .inv-box { page-break-inside: avoid; break-inside: avoid; }
         }
     </style>
 </head>
@@ -50,13 +86,38 @@
                     <label class="block text-sm font-medium text-gray-700 mb-1">전체 수도료 (원)</label>
                     <input type="text" id="water-bill" class="bill-input w-full px-4 py-2 border border-gray-300 rounded-lg text-right" placeholder="0">
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">전체 난방비 (원)</label>
-                    <input type="text" id="heating-bill" class="bill-input w-full px-4 py-2 border border-gray-300 rounded-lg text-right" placeholder="0">
+                <div class="md:col-span-2 border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <p class="text-sm font-medium text-gray-700 mb-2">기타관리비 (항목명·금액·설명 수정 가능)</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs text-gray-600 mb-1">항목명</label>
+                            <input type="text" id="other-name" value="기타관리비" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-600 mb-1">복지관 전체 금액 (원)</label>
+                            <input type="text" id="other-bill" class="bill-input w-full px-4 py-2 border border-gray-300 rounded-lg text-right" placeholder="0">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-600 mb-1">미용실 부담금액 (원, 고정)</label>
+                            <input type="text" id="other-share" value="30,000" class="bill-input w-full px-4 py-2 border border-gray-300 rounded-lg text-right" placeholder="0">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-xs text-gray-600 mb-1">설명 (청구서 각주에 표시, 비워두면 생략)</label>
+                            <input type="text" id="other-note" value="승강기안전관리, 전기안전관리, 소방안전관리, 정화조청소, 물탱크청소, 위생용품(화장지/종이컵), 환경수선(청소) 등" class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm">
+                        </div>
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">전체 기타 관리비 (원)</label>
-                    <input type="text" id="other-bill" class="bill-input w-full px-4 py-2 border border-gray-300 rounded-lg text-right" placeholder="0">
+                <div class="md:col-span-2 border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-sm font-medium text-gray-700">추가 관리비 항목 (선택)</label>
+                        <button type="button" id="add-extra-button" class="bg-gray-700 text-white text-sm font-semibold py-1.5 px-4 rounded-lg hover:bg-gray-800">+ 항목 추가</button>
+                    </div>
+                    <p class="text-xs text-gray-500 mb-2">항목명, 복지관 전체 비용, 부담 방식(1.33% 적용 또는 고정금액), 납부 계좌를 지정하세요.</p>
+                    <div id="extra-items" class="space-y-2"></div>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">메모 및 전달사항 (선택)</label>
+                    <textarea id="memo-input" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="청구서에 함께 표시할 메모나 전달사항을 입력하세요. (줄바꿈 가능)"></textarea>
                 </div>
             </div>
 
@@ -97,11 +158,63 @@
                 });
             });
 
+            // HTML 특수문자 이스케이프 (메모 입력값 안전 처리)
+            const escapeHTML = (s) => s
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+
+            // 숫자 입력칸 콤마 서식 (동적 추가 항목용)
+            const bindCommaInput = (input) => {
+                input.addEventListener('input', (e) => {
+                    let v = e.target.value.replace(/[^0-9]/g, '');
+                    e.target.value = v ? parseInt(v, 10).toLocaleString('ko-KR') : '';
+                });
+            };
+
+            // 추가 항목 행 생성
+            const addExtraRow = () => {
+                const row = document.createElement('div');
+                row.className = 'extra-row grid grid-cols-12 gap-2 items-center';
+                row.innerHTML = `
+                    <input type="text" class="ex-name col-span-12 md:col-span-3 px-3 py-2 border border-gray-300 rounded-lg text-sm" placeholder="항목명 (예: 난방비)">
+                    <input type="text" class="ex-total col-span-6 md:col-span-2 px-3 py-2 border border-gray-300 rounded-lg text-sm text-right" placeholder="전체 비용(원)">
+                    <select class="ex-mode col-span-6 md:col-span-2 px-2 py-2 border border-gray-300 rounded-lg text-sm">
+                        <option value="rate">1.33% 적용</option>
+                        <option value="fixed">고정금액</option>
+                    </select>
+                    <input type="text" class="ex-fixed col-span-6 md:col-span-2 px-3 py-2 border border-gray-300 rounded-lg text-sm text-right bg-gray-100" placeholder="부담금액(원)" disabled>
+                    <select class="ex-account col-span-5 md:col-span-2 px-2 py-2 border border-gray-300 rounded-lg text-sm">
+                        <option value="kb">국민은행</option>
+                        <option value="woori">우리은행</option>
+                        <option value="woori2">우리은행(후원금)</option>
+                    </select>
+                    <button type="button" class="ex-remove col-span-1 text-red-600 font-bold text-lg" title="삭제">✕</button>
+                `;
+                const total = row.querySelector('.ex-total');
+                const fixed = row.querySelector('.ex-fixed');
+                const mode = row.querySelector('.ex-mode');
+                bindCommaInput(total);
+                bindCommaInput(fixed);
+                mode.addEventListener('change', () => {
+                    const isFixed = mode.value === 'fixed';
+                    fixed.disabled = !isFixed;
+                    fixed.classList.toggle('bg-gray-100', !isFixed);
+                    if (!isFixed) fixed.value = '';
+                });
+                row.querySelector('.ex-remove').addEventListener('click', () => row.remove());
+                document.getElementById('extra-items').appendChild(row);
+            };
+            document.getElementById('add-extra-button').addEventListener('click', addExtraRow);
+
             // 청구서 생성 버튼 로직
             document.getElementById('generate-button').addEventListener('click', () => {
                 const shopName = document.getElementById('shop-name').value;
                 const billingPeriodValue = document.getElementById('billing-period').value;
                 const dueDateValue = document.getElementById('due-date').value;
+                const memoText = document.getElementById('memo-input').value.trim();
 
                 // 유효성 검사
                 if (!shopName || !billingPeriodValue || !dueDateValue) {
@@ -113,18 +226,47 @@
                 
                 const eBill = getVal('electricity-bill');
                 const wBill = getVal('water-bill');
-                const hBill = getVal('heating-bill');
                 const oBill = getVal('other-bill');
+                const oName = document.getElementById('other-name').value.trim() || '기타관리비';
+                const oNote = document.getElementById('other-note').value.trim();
+
+                // 추가 관리비 항목 수집
+                const extras = [];
+                let extraInvalid = false;
+                document.querySelectorAll('.extra-row').forEach(row => {
+                    const name = row.querySelector('.ex-name').value.trim();
+                    const num = (sel) => parseFloat(row.querySelector(sel).value.replace(/,/g, '')) || 0;
+                    const total = num('.ex-total');
+                    const fixedAmt = num('.ex-fixed');
+                    const mode = row.querySelector('.ex-mode').value;
+                    const account = row.querySelector('.ex-account').value;
+                    if (!name) { if (total || fixedAmt) extraInvalid = true; return; }
+                    const share = mode === 'fixed' ? fixedAmt : Math.floor(total * 0.0133);
+                    extras.push({ name, total, mode, share, account });
+                });
+                if (extraInvalid) {
+                    alert('추가 항목에 금액이 입력되었으나 항목명이 비어 있습니다.');
+                    return;
+                }
 
                 const rate = 0.0133;
                 const sElec = Math.floor(eBill * rate);
                 const sWater = Math.floor(wBill * rate);
-                const sHeat = Math.floor(hBill * rate);
-                const sOther = Math.floor(oBill * rate);
+                const sOther = getVal('other-share'); // 기타관리비 미용실 부담금액 (기본 30,000원, 수정 가능)
 
                 // [핵심] 합계 금액에서 십단위 미만 절사
-                const totalSalonBill = Math.floor((sElec + sWater + sHeat + sOther) / 10) * 10;
-                const totalWelfare = eBill + wBill + hBill + oBill;
+                const extraShareSum = extras.reduce((a, e) => a + e.share, 0);
+                const totalSalonBill = Math.floor((sElec + sWater + sOther + extraShareSum) / 10) * 10;
+
+                // 계좌별 납부 금액 (전기료·수도료 → 국민은행 / 공용요금 → 우리은행)
+                const kbExtras = extras.filter(e => e.account === 'kb');
+                const wooriExtras = extras.filter(e => e.account === 'woori');
+                const kbSum = sElec + sWater + kbExtras.reduce((a, e) => a + e.share, 0);
+                const kbAmt = Math.floor(kbSum / 10) * 10;
+                const woori2Extras = extras.filter(e => e.account === 'woori2');
+                const woori2Amt = Math.floor(woori2Extras.reduce((a, e) => a + e.share, 0) / 10) * 10;
+                const wooriAmt = totalSalonBill - kbAmt - woori2Amt;
+                const totalWelfare = eBill + wBill + oBill + extras.reduce((a, e) => a + e.total, 0);
 
                 // 날짜 포맷
                 const dateParts = billingPeriodValue.split('-');
@@ -135,21 +277,41 @@
 
                 const f = (n) => n.toLocaleString('ko-KR');
 
+                // 추가 항목 표시용 문구·행
+                const fixedExtras = extras.filter(e => e.mode === 'fixed');
+                const basisText = `복지관 전체 관리비 x 1.33% (${escapeHTML(oName)} ${f(sOther)}원 고정`
+                    + fixedExtras.map(e => `, ${escapeHTML(e.name)} ${f(e.share)}원 고정`).join('')
+                    + ')';
+                const kbLabel = ['전기료', '수도료', ...kbExtras.map(e => escapeHTML(e.name))].join('·');
+                const wooriLabel = [escapeHTML(oName), ...wooriExtras.map(e => escapeHTML(e.name))].join('·');
+                const woori2Label = woori2Extras.map(e => escapeHTML(e.name)).join('·');
+                const extraRowsHTML = extras.map(e => `
+                                <tr><td class="border border-gray-300 p-2 text-center">${escapeHTML(e.name)}</td><td class="border border-gray-300 p-2 text-right">${e.total ? f(e.total) + '원' : '-'}</td><td class="border border-gray-300 p-2 text-right">${f(e.share)}원${e.mode === 'fixed' ? ' (고정)' : ''}</td></tr>`).join('');
+
+                // 메모 및 전달사항 영역 (내용이 없으면 빈 칸으로 남겨 수기 작성 가능)
+                const memoHTML = `
+                    <div class="mt-6">
+                        <p class="font-semibold text-sm mb-1">메모 및 전달사항</p>
+                        <div class="memo-box border border-gray-400 rounded p-3 text-sm whitespace-pre-wrap break-words" style="min-height: 5rem;">${memoText ? escapeHTML(memoText) : ''}</div>
+                    </div>
+                `;
+
                 // [복구] 종전 양식 (산정기준, 상세항목 포함)
                 const invoiceHTML = `
-                    <div class="border border-gray-300 p-6 md:p-8 rounded-lg">
-                        <div class="flex justify-between items-start border-b-2 border-gray-700 pb-2 mb-6">
-                            <h1 class="text-xl sm:text-2xl font-bold text-gray-800 mt-4">복지관 미용실 공용요금 내역</h1>
-                            <table class="border-collapse border border-gray-500 text-sm">
+                    <div class="inv-box border border-gray-300 p-6 md:p-8 rounded-lg">
+                        <div class="flex justify-between items-end border-b-2 border-gray-700 pb-2 mb-6">
+                            <h1 class="text-xl sm:text-2xl font-bold text-gray-800">복지관 미용실 공용요금 내역</h1>
+                            <table class="apv">
+                                <colgroup><col style="width:26px"><col style="width:68px"><col style="width:68px"></colgroup>
                                 <tbody>
                                     <tr>
-                                        <td class="border border-gray-500 p-1 text-center" rowspan="2" style="writing-mode: vertical-rl; text-orientation: upright;">결  재</td>
-                                        <td class="border border-gray-500 py-1 px-4 text-center font-medium">담당</td>
-                                        <td class="border border-gray-500 py-1 px-4 text-center font-medium">팀장</td>
+                                        <td class="border border-gray-500 text-center apv-label" rowspan="2">결　재</td>
+                                        <td class="border border-gray-500 text-center font-medium apv-head">담당</td>
+                                        <td class="border border-gray-500 text-center font-medium apv-head">팀장</td>
                                     </tr>
                                     <tr>
-                                        <td class="border border-gray-500 h-16 w-16"></td>
-                                        <td class="border border-gray-500 h-16 w-16"></td>
+                                        <td class="border border-gray-500 apv-sign"></td>
+                                        <td class="border border-gray-500 apv-sign"></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -157,7 +319,7 @@
 
                         <table class="w-full mb-6 text-sm sm:text-base">
                             <tbody>
-                                <tr><td class="font-semibold w-1/4 py-1">청구 대상:</td><td class="w-3/4">${shopName}</td></tr>
+                                <tr><td class="font-semibold w-1/4 py-1">청구 대상:</td><td class="w-3/4">${escapeHTML(shopName)}</td></tr>
                                 <tr><td class="font-semibold py-1">청구일:</td><td>${issueText}</td></tr>
                                 <tr><td class="font-semibold py-1">청구 기간:</td><td>${billingText}</td></tr>
                             </tbody>
@@ -179,7 +341,7 @@
                                 </tr>
                                 <tr>
                                     <td class="border border-gray-300 p-2 text-center font-semibold">미용실 관리비</td>
-                                    <td class="border border-gray-300 p-2 text-center">복지관 전체 관리비 x 1.33%</td>
+                                    <td class="border border-gray-300 p-2 text-center">${basisText}</td>
                                     <td class="border border-gray-300 p-2 text-right">${f(totalSalonBill)}원</td>
                                 </tr>
                             </tbody>
@@ -198,23 +360,27 @@
                             <tbody>
                                 <tr><td class="border border-gray-300 p-2 text-center">전기료</td><td class="border border-gray-300 p-2 text-right">${f(eBill)}원</td><td class="border border-gray-300 p-2 text-right">${f(sElec)}원</td></tr>
                                 <tr><td class="border border-gray-300 p-2 text-center">수도료</td><td class="border border-gray-300 p-2 text-right">${f(wBill)}원</td><td class="border border-gray-300 p-2 text-right">${f(sWater)}원</td></tr>
-                                <tr><td class="border border-gray-300 p-2 text-center">난방비</td><td class="border border-gray-300 p-2 text-right">${f(hBill)}원</td><td class="border border-gray-300 p-2 text-right">${f(sHeat)}원</td></tr>
-                                <tr><td class="border border-gray-300 p-2 text-center">기타 관리비</td><td class="border border-gray-300 p-2 text-right">${f(oBill)}원</td><td class="border border-gray-300 p-2 text-right">${f(sOther)}원</td></tr>
+                                <tr><td class="border border-gray-300 p-2 text-center">${escapeHTML(oName)}</td><td class="border border-gray-300 p-2 text-right">${f(oBill)}원</td><td class="border border-gray-300 p-2 text-right">${f(sOther)}원 (고정)</td></tr>${extraRowsHTML}
                             </tbody>
                         </table>
                         <div class="text-xs text-gray-600 mb-6">
-                            * 기타관리비 : 승강기안전관리, 전기안전관리, 소방안전관리, 정화조청소, 물탱크청소, 위생용품(화장지/종이컵), 환경수선(청소) 등
+                            ${oNote ? '* ' + escapeHTML(oName) + ' : ' + escapeHTML(oNote) : ''}
                         </div>
 
-                        <div class="text-right text-xl font-bold text-red-600">
+                        <div class="total-line text-right text-xl font-bold text-red-600">
                             총 청구 금액: ${f(totalSalonBill)}원
                         </div>
 
                         <div class="mt-8 pt-6 border-t border-dashed border-gray-300 text-sm">
                             <p class="font-semibold">납부 기한: <span class="font-normal">${dueText}</span></p>
-                            <p class="font-semibold mt-1">납부 계좌: <span class="font-normal">우리은행 1005-001-619910</span></p>
+                            <p class="font-semibold mt-1">납부 계좌:</p>
+                            <p class="mt-1 ml-4">· ${kbLabel} (${f(kbAmt)}원): <span class="font-semibold">국민은행 478737-01-008691</span></p>
+                            <p class="mt-1 ml-4">· ${wooriLabel} (${f(wooriAmt)}원): <span class="font-semibold">우리은행 1005-001-619910</span></p>
+                            ${woori2Extras.length ? `<p class="mt-1 ml-4">· ${woori2Label} (${f(woori2Amt)}원): <span class="font-semibold">우리은행 1005-201-552706 (후원금)</span></p>` : ''}
                             <p class="font-semibold mt-1">문의처: <span class="font-normal">동대문시각특화장애인복지관 기획운영팀</span></p>
                         </div>
+
+                        ${memoHTML}
                     </div>
                 `;
 
@@ -226,9 +392,17 @@
                     billingPeriod: billingPeriodValue,
                     salonElectricity: sElec,
                     salonWater: sWater,
-                    salonHeating: sHeat,
                     salonOther: sOther,
-                    totalSalonBill: totalSalonBill
+                    totalSalonBill: totalSalonBill,
+                    extraItems: extras,
+                    extraTotal: extraShareSum,
+                    // 시트 열에 바로 넣기 쉬운 평문 필드
+                    extraNames: extras.map(e => e.name).join(', '),
+                    extraDetail: extras.map(e => `${e.name} ${e.share}원`).join(' / '),
+                    salonHeating: extras.filter(e => e.name.includes('난방')).reduce((a, e) => a + e.share, 0),
+                    otherName: oName,
+                    totalWelfare: totalWelfare,
+                    memo: memoText
                 };
 
                 // 버튼 표시
